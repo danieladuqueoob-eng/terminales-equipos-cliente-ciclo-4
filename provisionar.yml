@@ -67,6 +67,7 @@
         content: |
           TZ=America/Bogota
           REGISTRO_DB=/opt/registro/registro.db
+          REGISTRO_PORT=5000
           REGISTRO_CLAVE={{ registro_clave }}
         owner: registro
         group: registro

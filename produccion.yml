@@ -73,6 +73,7 @@
         content: |
           TZ=America/Bogota
           REGISTRO_DB=/opt/registro-prod/registro.db
+          REGISTRO_PORT=5001
           REGISTRO_CLAVE={{ registro_clave_prod }}
         owner: registro-prod
         group: registro-prod
