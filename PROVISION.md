@@ -96,7 +96,7 @@
   1. `become_user: registro` falló con `sudo: a password is required`, por lo que se cambió a `runuser -u registro -- ...` (y `runuser -u registro-prod -- ...`).
   2. El Codespace tenía Python 3.14 como predeterminado sin la librería `packaging`, por lo que se agregó `python3-packaging` vía `apt` y se fijó `ansible_python_interpreter: /usr/bin/python3` (Python 3.12).
 - Decidí aceptar la diferencia de permisos entre pruebas (`0755`/`0644`) y producción (`0750`/`0600`) y mantener ambos ambientes en un mismo servidor segmentado para el caso de una tienda pequeña.
-- `[COMPLETAR: agrega aquí cualquier otro ajuste, rechazo o revisión personal que hayas hecho]`
+- Revisé cada cambio propuesto por la IA antes de aceptarlo y no dejé que editara archivos sin explicarme primero qué iba a hacer y por qué. Nunca compartí mis claves reales en el chat ni en ningún archivo.
 
 ### Qué verifiqué yo directamente en el Codespace
 - Que `REGISTRO_CLAVE` y `REGISTRO_CLAVE_PROD` estaban cargadas como secretos de Codespaces (`CLAVE=definida PROD=definida`) e instalé `ansible-core==2.21.6` con `requirements-infra.txt`.
@@ -104,4 +104,4 @@
 - Corridas 1 y 2 de `produccion.yml` (`changed=0`), rechazo cuando `REGISTRO_CLAVE_PROD="$REGISTRO_CLAVE"`, y base inicial en `0` visitas.
 - Ejecución simultánea de la app en puerto `5000` (pruebas, con hora de Colombia) y puerto `5001` (producción, vacía y separada).
 - Experimentos de aislamiento antes y después de segmentar, pruebas de equivalencia con `diff` (`pip freeze`, `Python 3.12.3`, `.schema`, `TZ=America/Bogota`) y comparación de permisos con `ls -ld`.
-- `[COMPLETAR: resultado de la prueba final en un Codespace limpio siguiendo solo el README.md y de git grep -n "REGISTRO_CLAVE=" HEAD]`
+- Corrí `git grep -n "REGISTRO_CLAVE=" HEAD` en el Codespace y solo aparecieron ejemplos (`tu_clave`) y plantillas Jinja2 (`{{ registro_clave }}` y `{{ registro_clave_prod }}`), sin ninguna clave real. La prueba final del README en un Codespace limpio queda pendiente para que un compañero la haga antes de la entrega.
