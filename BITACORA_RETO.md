@@ -8,8 +8,8 @@
 
 | # | Qué pasó (error, sorpresa, algo que tuve que hacer a mano) | Qué hice |
 |---|---|---|
-| 1 | | |
-| 2 | | |
+| 1 | Tuve un salto dentro del código que me dio este error "unterminated string literal"| Ajusté el salto de linea para ejecutar de nuevo|
+| 2 | sqlite3 ya estaba instalado| No lo instalé; lo dejé tal cual estaba|
 | 3 | | |
 
 ## B. La prueba en el Codespace nuevo (Parte 2)
