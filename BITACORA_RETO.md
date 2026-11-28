@@ -10,20 +10,21 @@
 |---|---|---|
 | 1 | Tuve un salto dentro del código que me dio este error "unterminated string literal"| Ajusté el salto de linea para ejecutar de nuevo|
 | 2 | sqlite3 ya estaba instalado| No lo instalé; lo dejé tal cual estaba|
-| 3 | | |
+| 3 | apt-get update actualizó sqlite3 y sus librerías (de 3.45.1-1ubuntu2.8 a 2.11)| No lo instalé desde 0|
+| 4  | Escribí un comando errado de la tabla de comandos de sudo                                                                              | No afectó                      |
 
 ## B. La prueba en el Codespace nuevo (Parte 2)
 
 | Condición | 1.ª corrida | 2.ª corrida |
 |---|---|---|
-| ¿El guion terminó? (sí / se detuvo en la línea ___ con el error ___) | | |
-| 1. sqlite3 instalado | | |
-| 2. Usuario registro | | |
-| 3. Carpeta con los archivos | | |
-| 4. ¿Cuántas visitas de verificación? | | |
-| 5. ¿Cuántas líneas tiene registro.env? | | |
-| 6. Dueño de /opt/registro | | |
-| 7. ¿Cuántas veces sale el aviso al abrir una terminal nueva? | | |
+| ¿El guion terminó? (sí / se detuvo en la línea ___ con el error ___) | Si| |
+| 1. sqlite3 instalado | Instalado| |
+| 2. Usuario registro | Existe| |
+| 3. Carpeta con los archivos | 5 archivos, todos de registro| |
+| 4. ¿Cuántas visitas de verificación? | Una visita| Dos visitas, una con salto de linea, en lugar de un espacio en el nombre |
+| 5. ¿Cuántas líneas tiene registro.env? | Tiene dos lineas| Tiene dos lineas|
+| 6. Dueño de /opt/registro | registro| |
+| 7. ¿Cuántas veces sale el aviso al abrir una terminal nueva? | 1| 1|
 
 **¿El servidor quedó en el estado del encargo después de la 2.ª corrida?** (sí / no — ¿en qué no?)
 
