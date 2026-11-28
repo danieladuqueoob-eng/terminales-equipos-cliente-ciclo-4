@@ -17,11 +17,12 @@
         fail_msg: "Falta la variable de entorno REGISTRO_CLAVE. Defínela antes de ejecutar este playbook."
         success_msg: "REGISTRO_CLAVE está definida."
 
-    - name: Programas necesarios instalados (sqlite3, python3-venv)
+    - name: Programas necesarios instalados (sqlite3, python3-venv, python3-packaging)
       ansible.builtin.apt:
         name:
           - sqlite3
           - python3-venv
+          - python3-packaging
         state: present
         update_cache: true
         cache_valid_time: 3600
@@ -73,6 +74,8 @@
       no_log: true
 
     - name: Existe el ambiente virtual con las dependencias de Python
+      vars:
+        ansible_python_interpreter: /usr/bin/python3
       ansible.builtin.pip:
         requirements: /opt/registro/requirements.txt
         virtualenv: /opt/registro/venv
