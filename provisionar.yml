@@ -17,12 +17,11 @@
         fail_msg: "Falta la variable de entorno REGISTRO_CLAVE. Defínela antes de ejecutar este playbook."
         success_msg: "REGISTRO_CLAVE está definida."
 
-    - name: Programas necesarios instalados (sqlite3, python3-venv, acl)
+    - name: Programas necesarios instalados (sqlite3, python3-venv)
       ansible.builtin.apt:
         name:
           - sqlite3
           - python3-venv
-          - acl
         state: present
         update_cache: true
         cache_valid_time: 3600
@@ -74,19 +73,23 @@
       no_log: true
 
     - name: Existe el ambiente virtual con las dependencias de Python
-      become_user: registro
       ansible.builtin.pip:
         requirements: /opt/registro/requirements.txt
         virtualenv: /opt/registro/venv
-        virtualenv_command: python3 -m venv
+        virtualenv_command: /usr/bin/python3 -m venv
+
+    - name: Dueño del ambiente virtual para registro
+      ansible.builtin.file:
+        path: /opt/registro/venv
+        state: directory
+        owner: registro
+        group: registro
+        recurse: true
 
     - name: Existe la base de datos de pruebas
-      become_user: registro
       ansible.builtin.command:
-        cmd: /opt/registro/venv/bin/python /opt/registro/crear_db.py
+        cmd: runuser -u registro -- env REGISTRO_DB=/opt/registro/registro.db /opt/registro/venv/bin/python /opt/registro/crear_db.py
         creates: /opt/registro/registro.db
-      environment:
-        REGISTRO_DB: /opt/registro/registro.db
 
     - name: Permisos y dueño de la base de datos de pruebas
       ansible.builtin.file:
@@ -96,17 +99,15 @@
         mode: '0644'
 
     - name: Consultar si ya existe la visita de verificación
-      become_user: registro
       ansible.builtin.command:
-        cmd: sqlite3 /opt/registro/registro.db "SELECT COUNT(*) FROM visitas WHERE nombre = 'Prueba de aprovisionamiento';"
+        cmd: runuser -u registro -- sqlite3 /opt/registro/registro.db "SELECT COUNT(*) FROM visitas WHERE nombre = 'Prueba de aprovisionamiento';"
       register: visitas_verificacion
       changed_when: false
 
     - name: Insertar visita de verificación solo si no existe
-      become_user: registro
       ansible.builtin.command:
         cmd: >
-          sqlite3 /opt/registro/registro.db
+          runuser -u registro -- sqlite3 /opt/registro/registro.db
           "INSERT INTO visitas (nombre, momento) VALUES ('Prueba de aprovisionamiento', '2026-10-27 18:30');"
       when: (visitas_verificacion.stdout | trim | int) == 0
 
