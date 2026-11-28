@@ -18,8 +18,7 @@ for fila in sqlite3.connect('file:/opt/registro/registro.db?mode=ro', uri=True).
 " 2>&1
 
 echo "== 5. Configuración (registro.env)"
-cat /opt/registro/registro.env 2>&1
-echo "(líneas: $(wc -l 2>/dev/null < /opt/registro/registro.env || echo 0))"
+ls -l /opt/registro/registro.env 2>&1
 
 echo "== 7. Avisos en .bashrc"
 grep -c "SERVIDOR DE PRUEBAS" ~/.bashrc
