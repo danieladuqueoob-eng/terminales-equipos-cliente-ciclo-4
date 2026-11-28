@@ -1,0 +1,108 @@
+# Servidor de producción segmentado del Registro de Visitas.
+# Se corre con: ansible-playbook produccion.yml
+# Probado en GitHub Codespaces (Linux, Python 3.12) con ansible-core 2.21.6
+- name: Servidor de producción - Registro de Visitas
+  hosts: localhost
+  connection: local
+  become: true
+
+  vars:
+    registro_clave_pruebas: "{{ lookup('ansible.builtin.env', 'REGISTRO_CLAVE') }}"
+    registro_clave_prod: "{{ lookup('ansible.builtin.env', 'REGISTRO_CLAVE_PROD') }}"
+
+  tasks:
+    - name: Verificar que REGISTRO_CLAVE_PROD está definida y es distinta de REGISTRO_CLAVE
+      ansible.builtin.assert:
+        that:
+          - registro_clave_prod | length > 0
+          - registro_clave_prod != registro_clave_pruebas
+        fail_msg: "REGISTRO_CLAVE_PROD debe estar definida en el entorno y ser distinta de REGISTRO_CLAVE."
+        success_msg: "REGISTRO_CLAVE_PROD está definida y es distinta de REGISTRO_CLAVE."
+
+    - name: Programas necesarios instalados (sqlite3, python3-venv, python3-packaging)
+      ansible.builtin.apt:
+        name:
+          - sqlite3
+          - python3-venv
+          - python3-packaging
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Existe el usuario de sistema registro-prod
+      ansible.builtin.user:
+        name: registro-prod
+        system: true
+        create_home: false
+
+    - name: Existe la carpeta segmentada de producción
+      ansible.builtin.file:
+        path: /opt/registro-prod
+        state: directory
+        owner: registro-prod
+        group: registro-prod
+        mode: '0750'
+
+    - name: Está app.py en producción
+      ansible.builtin.copy:
+        src: app.py
+        dest: /opt/registro-prod/app.py
+        owner: registro-prod
+        group: registro-prod
+        mode: '0644'
+
+    - name: Está crear_db.py en producción
+      ansible.builtin.copy:
+        src: crear_db.py
+        dest: /opt/registro-prod/crear_db.py
+        owner: registro-prod
+        group: registro-prod
+        mode: '0644'
+
+    - name: Está requirements.txt en producción
+      ansible.builtin.copy:
+        src: requirements.txt
+        dest: /opt/registro-prod/requirements.txt
+        owner: registro-prod
+        group: registro-prod
+        mode: '0644'
+
+    - name: La configuración del ambiente de producción
+      ansible.builtin.copy:
+        dest: /opt/registro-prod/registro.env
+        content: |
+          TZ=America/Bogota
+          REGISTRO_DB=/opt/registro-prod/registro.db
+          REGISTRO_CLAVE={{ registro_clave_prod }}
+        owner: registro-prod
+        group: registro-prod
+        mode: '0600'
+      no_log: true
+
+    - name: Existe el ambiente virtual de producción con las dependencias de Python
+      vars:
+        ansible_python_interpreter: /usr/bin/python3
+      ansible.builtin.pip:
+        requirements: /opt/registro-prod/requirements.txt
+        virtualenv: /opt/registro-prod/venv
+        virtualenv_command: /usr/bin/python3 -m venv
+
+    - name: Dueño del ambiente virtual para registro-prod
+      ansible.builtin.file:
+        path: /opt/registro-prod/venv
+        state: directory
+        owner: registro-prod
+        group: registro-prod
+        recurse: true
+
+    - name: Existe la base de datos de producción
+      ansible.builtin.command:
+        cmd: runuser -u registro-prod -- env REGISTRO_DB=/opt/registro-prod/registro.db /opt/registro-prod/venv/bin/python /opt/registro-prod/crear_db.py
+        creates: /opt/registro-prod/registro.db
+
+    - name: Permisos y dueño de la base de datos de producción
+      ansible.builtin.file:
+        path: /opt/registro-prod/registro.db
+        owner: registro-prod
+        group: registro-prod
+        mode: '0600'
